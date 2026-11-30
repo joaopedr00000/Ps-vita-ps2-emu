@@ -294,9 +294,11 @@ int main(int argc, char** argv)
 		else if(!std::strcmp(argv[i], "--stats") && (i + 1 < argc)) statsPath = argv[++i];
 		else if(!std::strcmp(argv[i], "--gs-diag") && (i + 1 < argc)) gsDiagLines = std::atoi(argv[++i]);
 		else if(!std::strcmp(argv[i], "--hot-from") && (i + 1 < argc)) hotFrom = std::strtoull(argv[++i], nullptr, 10);
+#ifdef VITAPS2_HAS_GL
 		else if(!std::strcmp(argv[i], "--lazy-texels")) CTextureCache::g_lazyTexels = true; //texture cache entries allocate their texels on first decode (the default)
 		else if(!std::strcmp(argv[i], "--no-lazy-texels")) CTextureCache::g_lazyTexels = false;
 		else if(!std::strcmp(argv[i], "--tex-shapes")) CTextureCache::g_createShapes = new std::unordered_map<uint64, uint64>(); //texture cache entries created, by format and size
+#endif
 		else if(!std::strcmp(argv[i], "--gs-from") && (i + 1 < argc)) gsFrom = std::strtoull(argv[++i], nullptr, 10);
 		else if(!std::strcmp(argv[i], "--dump-ram") && (i + 1 < argc)) ramDumpPath = argv[++i];
 		else if(!std::strcmp(argv[i], "--load-state") && (i + 1 < argc)) loadStatePath = argv[++i];
@@ -310,13 +312,16 @@ int main(int argc, char** argv)
 		else if(!std::strcmp(argv[i], "--vu1-verify")) CVpu::g_programHook = Vu1Verify::Hook; //vu1verify.txt
 		else if(!std::strcmp(argv[i], "--vu1-hle")) Re4Vu1Hle::Enable(true); //RE4 world program without VU1
 		else if(!std::strcmp(argv[i], "--gs-frames-ahead") && (i + 1 < argc)) CGSHandler::g_framesAhead = std::atoi(argv[++i]); //gs_frames_ahead
+#ifdef VITAPS2_HAS_GL
 		else if(!std::strcmp(argv[i], "--no-block-writes")) GsTransferWrite::g_blockWrites = false; //transfers a pixel at a time (A/B)
 		else if(!std::strcmp(argv[i], "--no-target-blocks")) CGSH_Hardware::g_targetPixelBlocks = false; //target_pixel_blocks=0
 		else if(!std::strcmp(argv[i], "--no-world-merge")) CGSH_Hardware::g_retainedMerge = false; //gpu_world_merge=0
+#endif
 		else if(!std::strcmp(argv[i], "--no-vu1-vblank-sync")) Ee::CSubSystem::g_vblankVu1Sync = false; //vu1_vblank_sync=0 (the default)
 		else if(!std::strcmp(argv[i], "--vu1-vblank-sync")) Ee::CSubSystem::g_vblankVu1Sync = true; //vu1_vblank_sync=1
 		else if(!std::strcmp(argv[i], "--no-fast-packed")) CGIF::g_fastPacked = false; //gif_fast_packed=0
 		else if(!std::strcmp(argv[i], "--no-bulk-unpack")) CVif::g_bulkUnpack = false; //bulk_unpack=0
+#ifdef VITAPS2_HAS_GL
 		else if(!std::strcmp(argv[i], "--no-feed-compare")) GsTransferWrite::g_compare = false; //transfer writes store without comparing (the default)
 		else if(!std::strcmp(argv[i], "--feed-compare")) GsTransferWrite::g_compare = true; //transfer writes compare the old bytes (unchanged transfers skipped)
 		else if(!std::strcmp(argv[i], "--no-clip-reject")) CGSH_Hardware::g_clipReject = false; //every clipped world triangle through the CPU clipper
@@ -346,16 +351,21 @@ int main(int argc, char** argv)
 		else if(!std::strcmp(argv[i], "--no-clut-hash-on-load")) CGSH_Hardware::g_clutHashOnLoad = false; //the CLUT hashed after every TEX0 write
 		else if(!std::strcmp(argv[i], "--no-end-on-worker")) Re4Vu1::g_endOnWorker = false; //world batch ends projected on the GS thread
 		else if(!std::strcmp(argv[i], "--solid-readback-check")) CGSH_Hardware::g_solidReadbackCheck = true; //solid read-backs also read the GPU and count differences
+#endif
 		else if(!std::strcmp(argv[i], "--no-mailbox-batch")) CMailBox::g_batched = false; //one lock and one notify per mailbox call
+#ifdef VITAPS2_HAS_GL
 		else if(!std::strcmp(argv[i], "--no-feed-neon")) GsTransferWrite::g_columns = false;
 		else if(!std::strcmp(argv[i], "--feed-neon")) GsTransferWrite::g_columns = true; //PSMCT32 transfer blocks written by columns
+#endif
 		else if(!std::strcmp(argv[i], "--no-image-no-copy")) CGSHandler::g_imageNoCopy = false;
 		else if(!std::strcmp(argv[i], "--image-no-copy")) CGSHandler::g_imageNoCopy = true; //DIRECT image data to the GS thread without a copy
 		else if(!std::strcmp(argv[i], "--vif-ring-kb") && (i + 1 < argc)) CVpu::g_asyncRingSize = static_cast<uint32>(std::atoi(argv[++i])) * 1024; //VIF1 ring size (power of 2, >= 128)
 		else if(!std::strcmp(argv[i], "--spu-slow-reads")) Iop::CSubSystem::g_spuSlowCounts = new std::map<uint32, uint64>(); //SPU reads and DMAs that pause the mixer, by address
 		else if(!std::strcmp(argv[i], "--vif-publish-batch") && i + 1 < argc) CVpu::g_publishBatch = std::max(1, std::atoi(argv[++i]));
+#ifdef VITAPS2_HAS_GL
 		else if(!std::strcmp(argv[i], "--tex-page-hash-cache")) CTextureCache::g_pageHashCache = true; //texture hashes from per-page hashes kept until written (the default)
 		else if(!std::strcmp(argv[i], "--no-tex-page-hash-cache")) CTextureCache::g_pageHashCache = false;
+#endif
 		else if(!std::strcmp(argv[i], "--vu-short-minmax")) VUShared::g_shortComparable = true; //MINI/MAX keys with one constant (same results; the default)
 		else if(!std::strcmp(argv[i], "--no-vu-short-minmax")) VUShared::g_shortComparable = false;
 		else if(!std::strcmp(argv[i], "--vu-block-counts")) CMipsExecutor::g_vuBlockCounts = new std::map<const void*, CMipsExecutor::VU_BLOCK_COUNT>(); //vublocks.txt: VU block executions and code (no VU block linking)
@@ -371,9 +381,13 @@ int main(int argc, char** argv)
 		else if(!std::strcmp(argv[i], "--spu-irq-ticks") && i + 1 < argc) Iop::CSubSystem::g_spuIrqCheckDelay = std::atoi(argv[++i]);
 		else if(!std::strcmp(argv[i], "--no-spu-adma-full-fast")) Iop::CSubSystem::g_fastSpuAdmaFull = false;
 		else if(!std::strcmp(argv[i], "--spu-adma-full-fast")) Iop::CSubSystem::g_fastSpuAdmaFull = true; //ADMA into a full input buffer answered without pausing the mixer
+#ifdef VITAPS2_HAS_GL
 		else if(!std::strcmp(argv[i], "--flush-sites")) CGSH_Hardware::g_flushSites = new std::map<int, uint64>(); //fixed function draws by the FlushBatch call that ended them
+#endif
 		else if(!std::strcmp(argv[i], "--unpack-stats")) CVif::g_unpackStats = true; //UNPACK values by data type, mask and loop
+#ifdef VITAPS2_HAS_GL
 		else if(!std::strcmp(argv[i], "--feed-prefetch-dest")) GsTransferWrite::g_prefetchDest = true;
+#endif
 		else if(!std::strcmp(argv[i], "--direct-prefetch")) CVpu::g_directPrefetch = true;
 		else if(!std::strcmp(argv[i], "--ring-prefetch")) CVpu::g_ringPrefetch = true; //VIF1 ring lines after each record prefetched
 		else if(!std::strcmp(argv[i], "--no-unpack-prefetch")) CVif::g_unpackPrefetch = false;
@@ -383,17 +397,23 @@ int main(int argc, char** argv)
 		else if(!std::strcmp(argv[i], "--dma-chain-prefetch")) Dmac::CChannel::g_chainPrefetch = true; //DMA source chains prefetch the next tag and its data
 		else if(!std::strcmp(argv[i], "--no-vu0-macro-flags")) CCOP_VU::g_macroFlagRuns = false;
 		else if(!std::strcmp(argv[i], "--vu0-macro-flags")) CCOP_VU::g_macroFlagRuns = true; //VU0 macro flag runs (COP_VU.h)
+#ifdef VITAPS2_HAS_GL
 		else if(!std::strcmp(argv[i], "--pump-keep-batch")) CGSH_Hardware::g_pumpKeepBatch = true; //the batch stays open across GS pumps (flushed at flips)
 		else if(!std::strcmp(argv[i], "--no-clut-load-keep-batch")) CGSH_Hardware::g_clutLoadKeepBatch = false;
 		else if(!std::strcmp(argv[i], "--clut-load-keep-batch")) CGSH_Hardware::g_clutLoadKeepBatch = true; //CLUT loads end the batch only when needed
+#endif
 		else if(!std::strcmp(argv[i], "--no-vif-merge")) CVpu::g_asyncMerge = false;
 		else if(!std::strcmp(argv[i], "--vif-merge")) CVpu::g_asyncMerge = true; //DMA tag records joined with their data records in the VIF1 ring
+#ifdef VITAPS2_HAS_GL
 		else if(!std::strcmp(argv[i], "--fine-timers")) CGSH_Hardware::g_fineTimers = true; //per batch timers: retained world segments printed at the end
 		else if(!std::strcmp(argv[i], "--feed-shapes")) CGSH_Hardware::g_feedShapes = true; //host to local transfers by format, size and alignment
+#endif
 		else if(!std::strcmp(argv[i], "--io-counts")) Ee::CSubSystem::g_ioCounts = true; //EE I/O accesses per register
 		else if(!std::strcmp(argv[i], "--reuse-scan")) CVpu::g_reuseScan = CGSHandler::g_shadowRegs = true; //relayed GIF data repeated across frames
 		else if(!std::strcmp(argv[i], "--no-merged-submit")) CGSHandler::g_mergedSubmit = false; //gs_merged_submit=0
+#ifdef VITAPS2_HAS_GL
 		else if(!std::strcmp(argv[i], "--no-fast-registers")) CGSH_Primitives::g_fastRegisters = false; //gs_fast_registers=0
+#endif
 		else if(!std::strcmp(argv[i], "--re4-skin")) CVpu::g_nativeProgram = Re4Skin::Run; //RE4 skinning programs natively (re4_skin)
 		else if(!std::strcmp(argv[i], "--skin-verify")) CVpu::g_programHook = Re4Skin::VerifyHook; //skinverify.txt (inline VU1)
 		else if(!std::strcmp(argv[i], "--skin-model")) Re4Skin::g_modelCheck = true; //native skinning against a plain float model
@@ -835,8 +855,10 @@ int main(int argc, char** argv)
 			const auto& irq = Iop::CSpuBase::g_irqStats;
 			if(CIopBios::g_callCounting)
 				for(const auto& entry : CIopBios::g_callCounts) std::printf("iopcall %s %u\n", entry.first.c_str(), entry.second);
+#ifdef VITAPS2_HAS_GL
 			std::printf("stale relayout: relayouts carrying stale rows %llu, downloads skipping stale rows %llu\n", (unsigned long long)CGSH_Hardware::g_staleRelayouts,
 			            (unsigned long long)CGSH_Hardware::g_staleRelayoutSkips);
+#endif
 			if(CMipsExecutor::g_vuBlockCounts)
 				if(FILE* file = std::fopen("vublocks.txt", "w"))
 				{
@@ -860,6 +882,7 @@ int main(int argc, char** argv)
 		}
 		if(Iop::CSubSystem::g_spuSlowCounts)
 			for(auto& [addr, n] : *Iop::CSubSystem::g_spuSlowCounts) std::printf("spu slow read %08X: %llu\n", addr, (unsigned long long)n);
+#ifdef VITAPS2_HAS_GL
 		//GS statistics: printed for every run (they were inside the async VIF1 block)
 		{
 			std::printf("host to local transfers: %llu, changing no byte of GS memory: %llu\n", (unsigned long long)CGSH_Hardware::g_transfersInTotal, (unsigned long long)CGSH_Hardware::g_unchangedTransfersTotal);
@@ -955,6 +978,7 @@ int main(int argc, char** argv)
 				std::sort(shapes.rbegin(), shapes.rend());
 				for(size_t i = 0; i < std::min<size_t>(shapes.size(), 25); i++) std::printf("feed shape %s, %llu KB\n", shapes[i].second.c_str(), (unsigned long long)(shapes[i].first / 1024));
 			}
+#endif
 			if(Re4Skin::g_gpuSkin) std::printf("gpu skin: %llu batches (%llu vertices) on the GPU, %llu native\n", (unsigned long long)Re4Skin::g_gpuBatches, (unsigned long long)Re4Skin::g_gpuVertices, (unsigned long long)Re4Skin::g_nativeBatches);
 			if(CVpu::g_reuseScan)
 			{
