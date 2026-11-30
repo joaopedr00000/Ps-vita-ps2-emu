@@ -1,13 +1,13 @@
 // VitaPS2 - PlayStation 2 emulator frontend for the PlayStation Vita.
 //
 // Games (.iso/.cso/.chd/.isz/.cue/.mds/.bin) and homebrew (.elf) are read from
-// ux0:data/VitaPS2/games. Configuration, memory cards and logs live in
-// ux0:data/VitaPS2.
+// ux0:data/VitaPS2Fork/games. Configuration, memory cards and logs live in
+// ux0:data/VitaPS2Fork.
 //
 // In game:  SELECT + START  -> pause menu (renderer, speed hacks, display, quit)
 //           SELECT + L      -> toggle the performance overlay
 //
-// Settings are remembered per game in ux0:data/VitaPS2/settings.
+// Settings are remembered per game in ux0:data/VitaPS2Fork/settings.
 //
 // Everything is drawn with vitaGL. The GPU GS renderer draws PS2 frames into
 // GPU render targets on this (the main) thread; menus and overlays use the
@@ -107,7 +107,7 @@ extern "C"
 }
 
 // Autostart `copy_bench=1`: how fast can a movie picture (RGB32, 1.15 MB) go into
-// EE RAM (the heap)? Writes ux0:data/VitaPS2/copybench.txt: MB/s and whether the
+// EE RAM (the heap)? Writes ux0:data/VitaPS2Fork/copybench.txt: MB/s and whether the
 // copy is right, for memcpy, the DMA engine, NEON with prefetch and memcpy split
 // across two threads.
 static void RunCopyBench()
@@ -199,7 +199,7 @@ namespace
 	constexpr const char* DRAIN_PATH = VITAPS2_DATA_DIR "/drain.txt";
 
 	// autostart.txt boots a game directly, for scripted tests:
-	//   game=ux0:data/VitaPS2/games/game.iso
+	//   game=ux0:data/VitaPS2Fork/games/game.iso
 	//   seconds=60              (optional: quit the app after this long)
 	//   ee_cycle_rate=100 ...   (optional: any per-game setting, not saved)
 	// The file is renamed to autostart.done when read, so a crash doesn't
@@ -312,7 +312,7 @@ namespace
 		uint32_t mpegCopyPriority = 191; //its priority (the lowest)
 		bool eeStayInSlice = true; //EE kernel calls handled without leaving the time slice
 		bool threadedSpu = true; //SPU2 audio mixing on the second core
-		bool jitCache = true;    //keep compiled code between runs (ux0:data/VitaPS2/jitcache)
+		bool jitCache = true;    //keep compiled code between runs (ux0:data/VitaPS2Fork/jitcache)
 		bool movieHle = false;   //native movie decoding (libmpeg 2.2 games, docs/HLE_MPEG.md)
 	};
 
@@ -378,7 +378,7 @@ namespace
 		else if(key == "tier2_verify")
 		{
 			Tier2::g_settings.verify = value != 0;
-			Tier2::g_settings.verifyPath = "ux0:data/VitaPS2/tier2verify.txt";
+			Tier2::g_settings.verifyPath = VITAPS2_DATA_DIR "/tier2verify.txt";
 		}
 		else if(key == "tier2_exits") Tier2::g_settings.exits = static_cast<uint32>(value);
 		else if(key == "tier2_depth") Tier2::g_settings.maxCallDepth = std::max(0, static_cast<int>(value));
@@ -750,7 +750,7 @@ namespace
 		{
 			auto input = ReadInput(previous);
 			if(input.pressed & (SCE_CTRL_CROSS | SCE_CTRL_CIRCLE)) break;
-			draw("Saved to ux0:data/VitaPS2/benchmark.txt - press X to go back");
+			draw("Saved to ux0:data/VitaPS2Fork/benchmark.txt - press X to go back");
 		}
 	}
 
@@ -1010,10 +1010,10 @@ namespace
 		uint32_t gsDiagAfterSeconds = 0;
 		struct PadScriptEntry { uint64_t start, end; uint32_t buttons; };
 		std::vector<PadScriptEntry> padScript; //autostart: times (us), buttons held for the game
-		uint32_t dumpTargetsAtSeconds = 0; //autostart: every render target to ux0:data/VitaPS2/frames/ at this second
+		uint32_t dumpTargetsAtSeconds = 0; //autostart: every render target to ux0:data/VitaPS2Fork/frames/ at this second
 		uint32_t saveStateAtSeconds = 0; //autostart: save a state at this second, to retest a scene quickly
 		uint32_t eeHotAfterSeconds = 0; //autostart: EE hotspots (eehot.txt) sampled from this second on
-		uint32_t frameDumpEverySeconds = 0; //autostart: displayed picture to ux0:data/VitaPS2/frames/ every N seconds
+		uint32_t frameDumpEverySeconds = 0; //autostart: displayed picture to ux0:data/VitaPS2Fork/frames/ every N seconds
 		uint64_t nextFrameDump = 0;
 		uint32_t perfSpuFull = 0, perfSpuRead = 0;
 		CIPU::STATS perfIpu;
@@ -2192,8 +2192,10 @@ namespace
 	}
 }
 
+#include "../../migration_screen.h"
 int main()
 {
+	if(!fork_migration_screen(VITAPS2_DATA_DIR,"VTPS20000",VITAPS2_FORK_TITLE_ID,"ux0:data/VitaPS2","ux0:data/VitaPS2gp")) return 0;
 	sceIoMkdir(DATA_PATH, 0777);
 	// Everything printed (ours and Play!'s) goes to a log file for bug reports.
 	if(std::freopen(LOG_PATH, "w", stdout)) setvbuf(stdout, nullptr, _IOLBF, 0);
@@ -2286,7 +2288,7 @@ int main()
 		return 0;
 	}
 	Theme::Init();
-	//Read-back self test (glReadPixels against the texture's memory): ux0:data/VitaPS2/readback_test.txt present
+	//Read-back self test (glReadPixels against the texture's memory): ux0:data/VitaPS2Fork/readback_test.txt present
 	{
 		SceIoStat stat;
 		if(sceIoGetstat(VITAPS2_DATA_DIR "/readback_test.txt", &stat) >= 0)
@@ -2295,7 +2297,7 @@ int main()
 			CGSH_Hardware::RunReadbackSelfTest(VITAPS2_DATA_DIR "/readback_test_result.txt");
 		}
 	}
-	//Shader self test (vitaGL's GLSL translation): ux0:data/VitaPS2/shader_test.txt present
+	//Shader self test (vitaGL's GLSL translation): ux0:data/VitaPS2Fork/shader_test.txt present
 	{
 		SceIoStat stat;
 		if(sceIoGetstat(VITAPS2_DATA_DIR "/shader_test.txt", &stat) >= 0)

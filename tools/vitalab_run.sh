@@ -3,14 +3,14 @@
 # scripted test and collects the results.
 #
 #   tools/vitalab_run.sh GAME_PATH SECONDS OUTDIR [setting=value ...]
-#   tools/vitalab_run.sh ux0:data/VitaPS2/games/sh2.iso 90 runs/rate100 ee_cycle_rate=100 show_stats=1
+#   tools/vitalab_run.sh ux0:data/VitaPS2Fork/games/sh2.iso 90 runs/rate100 ee_cycle_rate=100 show_stats=1
 #
 # Optional: VPK=VitaPS2.vpk installs a build first; EBOOT=eboot.bin swaps only
 # the program (quicker). Settings are per-game keys (ee_cycle_rate, safe_jit,
 # threaded_spu, threaded_vu1, software_renderer, frame_skip, ...); they apply
 # to this run only.
 set -euo pipefail
-TITLE=VTPS20000
+TITLE=VPSX00001
 GAME=$1; SECONDS_TO_RUN=$2; OUT=$3; shift 3
 mkdir -p "$OUT"
 
@@ -24,8 +24,8 @@ if [ -n "${EBOOT:-}" ]; then vitalab push-eboot "$TITLE" "$EBOOT"; fi
 } > "$OUT/autostart.txt"
 
 vitalab quit all || true
-vitalab rm ux0:data/VitaPS2/perf.csv 2>/dev/null || true
-vitalab put "$OUT/autostart.txt" ux0:data/VitaPS2/autostart.txt
+vitalab rm ux0:data/VitaPS2Fork/perf.csv 2>/dev/null || true
+vitalab put "$OUT/autostart.txt" ux0:data/VitaPS2Fork/autostart.txt
 vitalab launch "$TITLE"
 
 # Vita-wide frame rate and per-core CPU load while it runs, plus screenshots
@@ -40,7 +40,7 @@ done
 wait "$BENCH" || true
 sleep 10
 
-vitalab get ux0:data/VitaPS2/perf.csv "$OUT/perf.csv" || echo "no perf.csv (crash? see crashes)"
-vitalab get ux0:data/VitaPS2/log.txt "$OUT/log.txt" || true
+vitalab get ux0:data/VitaPS2Fork/perf.csv "$OUT/perf.csv" || echo "no perf.csv (crash? see crashes)"
+vitalab get ux0:data/VitaPS2Fork/log.txt "$OUT/log.txt" || true
 vitalab crashes --get "$OUT/crashes" || true
 echo "results in $OUT"

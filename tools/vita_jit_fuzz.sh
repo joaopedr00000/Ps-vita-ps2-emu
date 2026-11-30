@@ -13,7 +13,7 @@ shift $(( $# >= 1 ? 1 : 0 ))
 WROOT=$(echo "$ROOT" | sed -E 's|^/([a-zA-Z])/|/mnt/\L\1/|')
 OUT=$ROOT/runs/jit-fuzz-$(date +%Y%m%d-%H%M)
 mkdir -p "$OUT"
-DATA=ux0:data/VitaPS2
+DATA=ux0:data/VitaPS2Fork
 pass=0; fail=0
 for mode in ${MODES:-"--likely" "--loops --likely"}; do
 	for ((seed=1; seed<=COUNT; seed++)); do
@@ -27,7 +27,7 @@ for mode in ${MODES:-"--likely" "--loops --likely"}; do
 		{ echo "game=$DATA/games/$name.elf"; echo "seconds=${SECS:-12}"; echo "show_stats=0"; for s in "$@"; do echo "$s"; done; } > "$OUT/autostart.txt"
 		vitalab rm "$DATA/eegprs.txt" >/dev/null 2>&1
 		vitalab put "$OUT/autostart.txt" "$DATA/autostart.txt" >/dev/null
-		vitalab launch VTPS20000 >/dev/null
+		vitalab launch VPSX00001 >/dev/null
 		sleep $(( ${SECS:-12} + 12 ))
 		vitalab get "$DATA/eegprs.txt" "$OUT/$name.vita" >/dev/null 2>&1
 		vitalab rm "$DATA/games/$name.elf" >/dev/null 2>&1

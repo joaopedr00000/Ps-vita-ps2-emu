@@ -2,7 +2,7 @@
 # tools/vitalab_compat.sh [OUTDIR] [SECONDS] [games...]
 #
 # Unattended compatibility run on a PS Vita through Vita Lab: boots every game
-# in ux0:data/VitaPS2/games/ (or the ones named), plays SECONDS (default 300)
+# in ux0:data/VitaPS2Fork/games/ (or the ones named), plays SECONDS (default 300)
 # while pressing START / CROSS now and then to get past title screens and
 # menus, and collects screenshots, perf.csv and crash dumps per game. Each run
 # appends one row per game to docs/perf/compat_runs.csv; tools/compat_report.py
@@ -13,11 +13,11 @@
 #   no-boot  the GS never drew anything
 #   boots    drew frames; fps and bottleneck columns tell how fast
 set -u
-TITLE=VTPS20000
+TITLE=VPSX00001
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 OUT=${1:-runs/compat-$(date +%Y%m%d-%H%M)}; SECS=${2:-300}; shift $(( $# > 2 ? 2 : $# ))
 CSV="$ROOT/docs/perf/compat_runs.csv"
-GAMEDIR="ux0:data/VitaPS2/games"
+GAMEDIR="ux0:data/VitaPS2Fork/games"
 mkdir -p "$OUT"
 
 if [ $# -gt 0 ]; then
@@ -43,8 +43,8 @@ for GAME in "${GAMES[@]}"; do
 	BEFORE=$(vitalab crashes | wc -l)
 	{ echo "game=$GAMEDIR/$GAME"; echo "seconds=$SECS"; echo "show_stats=1"; echo "auto_tune=1"; } > "$DIR/autostart.txt"
 	vitalab quit all >/dev/null 2>&1 || true
-	vitalab rm ux0:data/VitaPS2/perf.csv >/dev/null 2>&1 || true
-	vitalab put "$DIR/autostart.txt" ux0:data/VitaPS2/autostart.txt >/dev/null
+	vitalab rm ux0:data/VitaPS2Fork/perf.csv >/dev/null 2>&1 || true
+	vitalab put "$DIR/autostart.txt" ux0:data/VitaPS2Fork/autostart.txt >/dev/null
 	vitalab launch $TITLE >/dev/null
 	for ((t=10; t<SECS; t+=10)); do
 		sleep 10
@@ -57,8 +57,8 @@ for GAME in "${GAMES[@]}"; do
 		(( t % 30 == 0 )) && vitalab shot "$DIR/s_$t.png" --step 2 >/dev/null 2>&1
 	done
 	sleep 12
-	vitalab get ux0:data/VitaPS2/perf.csv "$DIR/perf.csv" >/dev/null 2>&1
-	vitalab get ux0:data/VitaPS2/log.txt "$DIR/log.txt" >/dev/null 2>&1
+	vitalab get ux0:data/VitaPS2Fork/perf.csv "$DIR/perf.csv" >/dev/null 2>&1
+	vitalab get ux0:data/VitaPS2Fork/log.txt "$DIR/log.txt" >/dev/null 2>&1
 	AFTER=$(vitalab crashes | wc -l)
 
 	SERIAL=$(grep -oE '\b(SLUS|SCUS|SLES|SCES|SLPM|SLPS|SCPS|SLKA)[-_][0-9]{3}\.?[0-9]{2}\b' "$DIR/log.txt" 2>/dev/null | head -1 | tr -d '.' | tr '_' '-')

@@ -10,7 +10,7 @@
 #   4. tools/game_report.py: report.md (verdict against the goals, load phases,
 #      per-phase costs, hotspots) and sheet.png (the frames)
 #
-# GAME is a file in ux0:data/VitaPS2/games/. Settings are autostart keys
+# GAME is a file in ux0:data/VitaPS2Fork/games/. Settings are autostart keys
 # (README: ee_cycle_rate, mpeg_hle, ee_slice, ...); the game's profile and its
 # settings file apply first, these override them.
 #
@@ -28,7 +28,7 @@
 #   tools/vita_game_test.sh "Resident Evil 4 (USA).iso" 150
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-GAME=${1:?game file name in ux0:data/VitaPS2/games}
+GAME=${1:?game file name in ux0:data/VitaPS2Fork/games}
 SECS=${2:-150}
 shift $(( $# >= 2 ? 2 : $# ))
 SAFE=$(echo "$GAME" | tr -c 'A-Za-z0-9._-' '_' | cut -c1-40)
@@ -44,7 +44,7 @@ if [ -z "${PAD:-}" ]; then
 	done
 fi
 mkdir -p "$OUT"
-DATA=ux0:data/VitaPS2
+DATA=ux0:data/VitaPS2Fork
 
 run() { # run NAME SECONDS settings...
 	local dir=$1 secs=$2; shift 2
@@ -55,7 +55,7 @@ run() { # run NAME SECONDS settings...
 	sleep 2
 	for f in perf.csv gsdiag.txt crash.txt eehot.txt iophot.txt syscalls.txt mpeghle.txt eeram.bin iopram.bin; do vitalab rm "$DATA/$f" >/dev/null 2>&1; done
 	vitalab put "$dir/autostart.txt" "$DATA/autostart.txt" >/dev/null || { echo "could not send autostart.txt (Vita Lab busy or out of memory?)"; return 1; }
-	vitalab launch VTPS20000 >/dev/null
+	vitalab launch VPSX00001 >/dev/null
 	sleep $((secs + 12))
 	for f in perf.csv crash.txt eehot.txt iophot.txt syscalls.txt mpeghle.txt eeram.bin iopram.bin; do vitalab get "$DATA/$f" "$dir/$f" >/dev/null 2>&1; done
 	if vitalab ls "$DATA/frames" >/dev/null 2>&1; then
@@ -70,7 +70,7 @@ echo "== $GAME -> $OUT"
 vitalab cmd "nosleep on" >/dev/null 2>&1 || { echo "Vita Lab is not reachable"; exit 1; }
 if [ -n "${EBOOT:-}" ]; then
 	vitalab quit all >/dev/null 2>&1; sleep 2
-	vitalab push-eboot VTPS20000 "$EBOOT" --no-launch || { echo "could not install $EBOOT"; exit 1; }
+	vitalab push-eboot VPSX00001 "$EBOOT" --no-launch || { echo "could not install $EBOOT"; exit 1; }
 fi
 BEFORE=$(vitalab crashes 2>/dev/null | wc -l)
 for ((i=1; i<=WARM; i++)); do

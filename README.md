@@ -3,7 +3,7 @@
 ![VitaStation2 LiveArea](docs/branding_preview.png)
 
 An experimental PlayStation 2 emulator for the PlayStation Vita / PS TV
-(formerly VitaPS2; the app keeps its title ID and `ux0:data/VitaPS2` data
+(formerly VitaPS2; the app keeps its title ID and `ux0:data/VitaPS2Fork` data
 folder, so it updates in place).
 
 ![Game list](docs/ui_preview.png)
@@ -194,10 +194,10 @@ scene repeatable, so a change can be measured on the exact same frames.
    explanation screen if it is missing.
 3. Install `VitaPS2.vpk` (from the CI artifacts) with VitaShell.
 4. Copy games (`.iso`, `.cso`, `.chd`, `.isz`, `.cue`, `.mds`, `.bin`) or
-   homebrew (`.elf`) to `ux0:data/VitaPS2/games/`, directly or one folder down
+   homebrew (`.elf`) to `ux0:data/VitaPS2Fork/games/`, directly or one folder down
    (`games/Some Game/Some Game.cue`). A BIN/CUE pair shows once, as the `.cue`. A
    `.bin` on its own also boots: raw 2352-byte CD sectors get a cue written for them in
-   `ux0:data/VitaPS2/cue/`.
+   `ux0:data/VitaPS2Fork/cue/`.
 
 ### Controls
 
@@ -209,10 +209,10 @@ scene repeatable, so a change can be measured on the exact same frames.
 | Front touch bottom-left / bottom-right corner | L3 / R3 |
 | SELECT + START | pause menu: renderer, speed hacks, aspect, overlay, quit |
 | SELECT + L | toggle performance overlay |
-| SELECT + R / SELECT + Triangle | save state / load state (one per game, `ux0:data/VitaPS2/states/`) |
+| SELECT + R / SELECT + Triangle | save state / load state (one per game, `ux0:data/VitaPS2Fork/states/`) |
 
 Settings chosen in the pause menu are saved per game in
-`ux0:data/VitaPS2/settings/`.
+`ux0:data/VitaPS2Fork/settings/`.
 
 On PS TV, a DualShock 3/4's L2/R2/L3/R3 work directly.
 
@@ -352,3 +352,6 @@ sce_sys/          LiveArea assets
 
 VitaPS2's own code is released under the BSD 2-Clause license, like Play!,
 whose license applies to everything under `external/Play`.
+
+## Next update — independent title ID (unreleased)
+New ID `VPSX00001`; optional GP variant `VPSX00002`. Original app and data stay intact. See [backup instructions](docs/TITLE_ID_BACKUP.md). Copy games, BIOS and saves manually if desired; never move them.
