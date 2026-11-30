@@ -1,0 +1,23 @@
+name: Vita performance lab tooling
+on:
+  push:
+    branches: ['lab/vita-performance-r8']
+    paths: ['tools/vita_perf_lab.py', 'tools/test_vita_perf_lab.py', 'docs/VITA_PERFORMANCE_LAB.md', '.github/workflows/vita-performance-lab.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test offline case generation and analysis
+        run: python3 -m unittest discover -s tools -p test_vita_perf_lab.py -v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VitaPS2-R8-lab-tools
+          path: |
+            tools/vita_perf_lab.py
+            tools/test_vita_perf_lab.py
+            docs/VITA_PERFORMANCE_LAB.md
+          if-no-files-found: error
